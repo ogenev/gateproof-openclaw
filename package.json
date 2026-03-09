@@ -1,0 +1,27 @@
+{
+  "name": "@gateproof/gateproof-openclaw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GateProof OpenClaw v2 plugin for local receipts, ranking, authorization, and sharing",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "tsx --test test/**/*.test.ts",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.18.10",
+    "eslint": "^10.0.0",
+    "globals": "^17.3.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.56.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

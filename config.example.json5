@@ -1,0 +1,55 @@
+{
+  "plugins": {
+    "load": {
+      "paths": ["./plugin-openclaw"]
+    },
+    "entries": {
+      "gateproof-openclaw": {
+        "enabled": true,
+        "config": {
+          "apiBaseUrl": "http://127.0.0.1:8088", // optional unless you want upload flushing
+          "decider": "0xDECIDER...",
+          "tenantId": "acme-dev", // optional tenant/workspace marker carried in receipts
+          "emitterType": "runtime", // runtime|gateway|device|service
+          "emitterVerificationLevel": "self_asserted", // self_asserted|verified|attested
+          "targetPrincipalId": "0xTARGET...", // optional if OpenClaw context already provides agentId/targetId
+          "toolMapPath": "./plugin-openclaw/tool_map.example.json",
+          "receiptOutDir": "./.gateproof/receipts", // optional local JSON copies of emitted receipts
+          "trustStorePath": "./.gateproof/local-trust.db", // optional, defaults to this path
+          "receiptV2SignerKeyPath": "./.gateproof/receipt-signer.ed25519.key", // optional stable signer seed file
+          "sharing": {
+            "mode": "local_only", // local_only|aggregate|receipt
+            "workspaceId": "acme-dev",
+            "contextAllowlist": ["gateproof:ctx:code-exec:v2"],
+            "contextDenylist": [],
+            "redactions": ["request_body", "response_body", "target_ref"], // target_ref redaction is for aggregate mode; receipt mode preserves signed payloads
+            "batchSize": 25
+          },
+          "retention": {
+            "receiptsDays": 30,
+            "uploadsDays": 14,
+            "trustCacheDays": 14
+          },
+          "trustCircles": {
+            "default": "onlyMe", // onlyMe|myContacts|openclawVerified|custom
+            "endorsers": {
+              "myContacts": ["0xCONTACT_ENDORSER..."],
+              "openclawVerified": ["did:key:z6MkVerifiedEmitter..."],
+              "custom": ["0xCUSTOM_ENDORSER..."]
+            }
+          },
+          "agentCards": {
+            "trustedOwnerPubKeys": ["BASE64_OWNER_PUBKEY..."]
+          },
+          "trustWorkflows": {
+            "confirmationTtlSeconds": 300
+          },
+          "requestTimeoutMs": 5000,
+          "askMode": "block", // block|allow
+          "unmappedDecision": "deny", // deny|ask
+          "failOpen": false // recommended false for release
+        }
+      }
+    }
+  }
+}

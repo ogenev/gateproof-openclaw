@@ -1,0 +1,237 @@
+{
+  "id": "gateproof-openclaw",
+  "name": "GateProof OpenClaw",
+  "description": "GateProof v2 local-first receipt, ranking, authorization, and sharing plugin for OpenClaw.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiBaseUrl": {
+        "type": "string",
+        "description": "Optional GateProof API base URL used for async upload flushing."
+      },
+      "decider": {
+        "type": "string",
+        "description": "Stable decider/runtime identifier. The emitted receipt emitterId is bound to the signer key as <emitterType>:<decider>@<keyId>."
+      },
+      "tenantId": {
+        "type": "string",
+        "description": "Optional tenant or workspace identifier carried in emitted receipts."
+      },
+      "emitterType": {
+        "type": "string",
+        "enum": ["runtime", "gateway", "device", "service"],
+        "description": "Emitter class used in signed v2 receipts."
+      },
+      "emitterVerificationLevel": {
+        "type": "string",
+        "enum": ["self_asserted", "verified", "attested"],
+        "description": "Verification tier attached to the local emitter identity."
+      },
+      "targetPrincipalId": {
+        "type": "string",
+        "description": "Optional fixed target identifier. If omitted, runtime context fields are used."
+      },
+      "toolMapPath": {
+        "type": "string",
+        "description": "Path to the v2 tool-to-context mapping JSON."
+      },
+      "receiptOutDir": {
+        "type": "string",
+        "description": "Optional directory for persisted local GateProof receipt JSON files."
+      },
+      "trustStorePath": {
+        "type": "string",
+        "description": "SQLite database path for local receipts, normalized signals, aliases, upload queue, and trust cache."
+      },
+      "receiptV2SignerSeedHex": {
+        "type": "string",
+        "description": "Optional hex-encoded 32-byte signer seed for deterministic receipt signing."
+      },
+      "receiptV2SignerKeyPath": {
+        "type": "string",
+        "description": "Optional path to the signer seed file. If omitted, one is created next to the trust store."
+      },
+      "sharing": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Controls local-only mode vs aggregate/receipt sharing and upload queue behavior.",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["local_only", "aggregate", "receipt"],
+            "default": "local_only"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "contextAllowlist": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "contextDenylist": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "redactions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["request_body", "response_body", "target_ref", "display_name"]
+            },
+            "description": "Redaction rules for shared previews and uploads. target_ref redaction is compatible with aggregate mode; receipt mode preserves the original signed payload."
+          },
+          "batchSize": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "retention": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional local retention policy for receipts, queue entries, and trust cache snapshots.",
+        "properties": {
+          "receiptsDays": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uploadsDays": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "trustCacheDays": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "trustCircles": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Controls which emitters count toward local trust decisions.",
+        "properties": {
+          "default": {
+            "type": "string",
+            "enum": ["onlyMe", "myContacts", "openclawVerified", "custom"],
+            "default": "onlyMe"
+          },
+          "endorsers": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "myContacts": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "openclawVerified": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "custom": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "agentCards": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Agent Card verification policy for runtime imports.",
+        "properties": {
+          "trustedOwnerPubKeys": {
+            "type": "array",
+            "description": "Trusted Owner ed25519 public keys (base64 raw 32-byte keys).",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "trustWorkflows": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Controls confirmation TTL for local trust workflow actions.",
+        "properties": {
+          "confirmationTtlSeconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 86400
+          }
+        }
+      },
+      "requestTimeoutMs": {
+        "type": "number",
+        "minimum": 1
+      },
+      "askMode": {
+        "type": "string",
+        "enum": ["block", "allow"],
+        "description": "How ESCALATE decisions are handled during normal tool execution."
+      },
+      "unmappedDecision": {
+        "type": "string",
+        "enum": ["deny", "ask"],
+        "description": "Fallback decision for tools without a mapping entry."
+      },
+      "failOpen": {
+        "type": "boolean",
+        "description": "If true, enforcement errors allow execution."
+      }
+    }
+  },
+  "uiHints": {
+    "apiBaseUrl": {
+      "label": "GateProof API URL",
+      "help": "Optional. Used only when flushing queued aggregate or receipt uploads."
+    },
+    "decider": {
+      "label": "Decider",
+      "help": "Stable local runtime identifier used in the signer-bound emitterId for signed receipts."
+    },
+    "tenantId": {
+      "label": "Tenant ID",
+      "help": "Optional tenant or workspace marker included in emitted receipts."
+    },
+    "emitterType": {
+      "label": "Emitter Type",
+      "help": "Emitter class advertised in signed v2 receipts."
+    },
+    "emitterVerificationLevel": {
+      "label": "Emitter Verification",
+      "help": "Verification tier attached to the local emitter identity."
+    },
+    "toolMapPath": {
+      "label": "Tool Map Path",
+      "help": "Points to the v2 tool/context mapping JSON."
+    },
+    "receiptOutDir": {
+      "label": "Receipt Output Directory",
+      "help": "If set, emitted v2 receipts are persisted here as JSON."
+    },
+    "trustStorePath": {
+      "label": "Trust Store Path",
+      "help": "SQLite path for receipts, signals, aliases, queue state, and cached trust snapshots."
+    },
+    "sharing": {
+      "label": "Sharing",
+      "help": "Choose local-only, aggregate sharing, or full receipt sharing and define redaction rules. target_ref redaction requires aggregate mode because signed receipt payloads are preserved exactly."
+    },
+    "retention": {
+      "label": "Retention",
+      "help": "Optional local retention policy for receipts, queue items, and cached trust snapshots."
+    },
+    "trustCircles": {
+      "label": "Trust Circles",
+      "help": "Select which emitters count toward local trust decisions."
+    },
+    "trustWorkflows": {
+      "label": "Trust Workflows",
+      "help": "Controls confirmation TTL for trust/block/endorse workflow actions."
+    },
+    "failOpen": {
+      "label": "Fail Open",
+      "help": "Allow execution on GateProof errors. Keep false for release."
+    }
+  }
+}
