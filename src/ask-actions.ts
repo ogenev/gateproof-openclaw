@@ -45,7 +45,7 @@ export function defaultAskTtlSecondsForMapping(mapping) {
 
 export function buildAskPromptPayload({ ticket, mapping, targetPrincipalId }) {
   return {
-    type: "gateproof.askPrompt.v2",
+    type: "gateproof.askPrompt",
     ticket,
     target: targetPrincipalId,
     contextTag: mapping.contextTag,

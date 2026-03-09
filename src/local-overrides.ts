@@ -4,7 +4,7 @@ import { resolveStableEmitterIdentity } from "./emitter-identity.js";
 import { registerTargetIdentity } from "./target-identity.js";
 
 const SIGNAL_KIND_POLICY_OVERRIDE = "policy_override";
-const POLICY_EVENT_SCHEMA_VERSION_V2 = "gateproof-policy-event-v2";
+const POLICY_EVENT_SCHEMA_VERSION = "gateproof-policy-event";
 
 function ensureNonEmptyString(value, fieldName) {
   if (typeof value !== "string" || value.trim().length === 0) {
@@ -64,7 +64,7 @@ function buildPolicyEvent({ config, targetIdentity, mapping, askResolution, crea
   const emitterIdentity = resolveStableEmitterIdentity(config ?? {});
   return {
     eventId: crypto.randomUUID(),
-    schemaVersion: POLICY_EVENT_SCHEMA_VERSION_V2,
+    schemaVersion: POLICY_EVENT_SCHEMA_VERSION,
     issuedAt: new Date(createdAtMs).toISOString(),
     eventType: SIGNAL_KIND_POLICY_OVERRIDE,
     emitter: {
@@ -108,7 +108,7 @@ function buildPolicyOverrideSignal({
 }) {
   const allow = askResolution.allow === true;
   return {
-    schemaVersion: "gateproof-signal-v2",
+    schemaVersion: "gateproof-signal",
     signalId: `${event.eventId}:${SIGNAL_KIND_POLICY_OVERRIDE}`,
     signalKind: SIGNAL_KIND_POLICY_OVERRIDE,
     sourceEventId: event.eventId,

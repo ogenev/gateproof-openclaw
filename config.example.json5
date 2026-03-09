@@ -16,11 +16,11 @@
           "toolMapPath": "./plugin-openclaw/tool_map.example.json",
           "receiptOutDir": "./.gateproof/receipts", // optional local JSON copies of emitted receipts
           "trustStorePath": "./.gateproof/local-trust.db", // optional, defaults to this path
-          "receiptV2SignerKeyPath": "./.gateproof/receipt-signer.ed25519.key", // optional stable signer seed file
+          "receiptSignerKeyPath": "./.gateproof/receipt-signer.ed25519.key", // optional stable signer seed file
           "sharing": {
             "mode": "local_only", // local_only|aggregate|receipt
             "workspaceId": "acme-dev",
-            "contextAllowlist": ["gateproof:ctx:code-exec:v2"],
+            "contextAllowlist": ["gateproof:ctx:code-exec"],
             "contextDenylist": [],
             "redactions": ["request_body", "response_body", "target_ref"], // target_ref redaction is for aggregate mode; receipt mode preserves signed payloads
             "batchSize": 25

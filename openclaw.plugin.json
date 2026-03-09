@@ -1,7 +1,7 @@
 {
   "id": "gateproof-openclaw",
   "name": "GateProof OpenClaw",
-  "description": "GateProof v2 local-first receipt, ranking, authorization, and sharing plugin for OpenClaw.",
+  "description": "GateProof local-first receipt, ranking, authorization, and sharing plugin for OpenClaw.",
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -21,7 +21,7 @@
       "emitterType": {
         "type": "string",
         "enum": ["runtime", "gateway", "device", "service"],
-        "description": "Emitter class used in signed v2 receipts."
+        "description": "Emitter class used in signed receipts."
       },
       "emitterVerificationLevel": {
         "type": "string",
@@ -34,7 +34,7 @@
       },
       "toolMapPath": {
         "type": "string",
-        "description": "Path to the v2 tool-to-context mapping JSON."
+        "description": "Path to the tool-to-context mapping JSON."
       },
       "receiptOutDir": {
         "type": "string",
@@ -44,11 +44,11 @@
         "type": "string",
         "description": "SQLite database path for local receipts, normalized signals, aliases, upload queue, and trust cache."
       },
-      "receiptV2SignerSeedHex": {
+      "receiptSignerSeedHex": {
         "type": "string",
         "description": "Optional hex-encoded 32-byte signer seed for deterministic receipt signing."
       },
-      "receiptV2SignerKeyPath": {
+      "receiptSignerKeyPath": {
         "type": "string",
         "description": "Optional path to the signer seed file. If omitted, one is created next to the trust store."
       },
@@ -195,7 +195,7 @@
     },
     "emitterType": {
       "label": "Emitter Type",
-      "help": "Emitter class advertised in signed v2 receipts."
+      "help": "Emitter class advertised in signed receipts."
     },
     "emitterVerificationLevel": {
       "label": "Emitter Verification",
@@ -203,11 +203,11 @@
     },
     "toolMapPath": {
       "label": "Tool Map Path",
-      "help": "Points to the v2 tool/context mapping JSON."
+      "help": "Points to the tool/context mapping JSON."
     },
     "receiptOutDir": {
       "label": "Receipt Output Directory",
-      "help": "If set, emitted v2 receipts are persisted here as JSON."
+      "help": "If set, emitted receipts are persisted here as JSON."
     },
     "trustStorePath": {
       "label": "Trust Store Path",

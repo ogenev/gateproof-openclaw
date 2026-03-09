@@ -213,10 +213,10 @@ function buildQueryResponse(type, targetIdentity, mapping, decisionId, evaluatio
     ...evaluation,
   };
   const grant = buildAuthorizeGrant(evaluation?.policy, evaluation?.authorizeDecision);
-  if (type === "gateproof.authorizeResult.v2" && grant) {
+  if (type === "gateproof.authorizeResult" && grant) {
     response.grant = grant;
   }
-  if (type === "gateproof.authorizeResult.v2" && evaluation?.requestedAction) {
+  if (type === "gateproof.authorizeResult" && evaluation?.requestedAction) {
     response.action = evaluation.requestedAction;
   }
   return response;
@@ -224,7 +224,7 @@ function buildQueryResponse(type, targetIdentity, mapping, decisionId, evaluatio
 
 function buildUnavailableRankResult(mapping, sharingMode, viewState) {
   return {
-    type: "gateproof.rankResult.v2",
+    type: "gateproof.rankResult",
     view: viewState.effectiveView,
     requestedView: viewState.requestedView,
     source: viewState.source,
@@ -491,7 +491,7 @@ function applyCandidateRankHints({ event, ctx, trustStore, trustCirclePolicy, co
     mapping,
   });
   const hints = {
-    type: "gateproof.rankHints.v2",
+    type: "gateproof.rankHints",
     view: "local",
     objective: result.objective,
     context: {
@@ -636,7 +636,7 @@ export default function registerGateProofOpenClawPlugin(api) {
   };
 
   api.logger.debug?.(
-    `gateproof-openclaw: loaded ${toolMapEntries.length} v2 tool mapping entries from ${config.toolMapPath}`,
+    `gateproof-openclaw: loaded ${toolMapEntries.length} tool mapping entries from ${config.toolMapPath}`,
   );
   api.logger.debug?.(`gateproof-openclaw: local trust store ready at ${config.trustStorePath}`);
   api.logger.debug?.(
@@ -656,7 +656,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof upload status handled",
             gateproofUpload: {
-              type: "gateproof.uploadStatus.v2",
+              type: "gateproof.uploadStatus",
               sharingMode: sharingPolicy.mode,
               queue: trustStore.listUploads({ limit: action.limit }),
             },
@@ -673,7 +673,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof upload flush handled",
             gateproofUpload: {
-              type: "gateproof.uploadFlushResult.v2",
+              type: "gateproof.uploadFlushResult",
               sharingMode: sharingPolicy.mode,
               ...result,
             },
@@ -714,7 +714,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof upload preview handled",
           gateproofUpload: {
-            type: "gateproof.uploadPreview.v2",
+            type: "gateproof.uploadPreview",
             sharingMode: sharingPolicy.mode,
             preview: !sharingEligibility.shareable
               ? buildUnavailableUploadPreview(sharingPolicy, previewPayloadKind, sharingEligibility.reason)
@@ -750,7 +750,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof identity link handled",
             gateproofIdentity: {
-              type: "gateproof.identityLinkResult.v2",
+              type: "gateproof.identityLinkResult",
               canonicalTargetKey: linkedIdentity.targetKey,
               target: {
                 targetId: linkedIdentity.targetId ?? null,
@@ -771,7 +771,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof identity status handled",
           gateproofIdentity: {
-            type: "gateproof.identityStatus.v2",
+            type: "gateproof.identityStatus",
             canonicalTargetKey: canonicalTargetIdentity.targetKey,
             target: {
               targetId: canonicalTargetIdentity.targetId ?? null,
@@ -801,7 +801,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof receipt status handled",
             gateproofReceipt: {
-              type: "gateproof.receiptStatus.v2",
+              type: "gateproof.receiptStatus",
               receipt: storedReceipt.receipt,
               active: !invalidation && !superseder,
               invalidation: invalidation?.invalidation ?? null,
@@ -816,7 +816,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof receipt invalidation already exists",
             gateproofReceipt: {
-              type: "gateproof.receiptInvalidationResult.v2",
+              type: "gateproof.receiptInvalidationResult",
               invalidation: existingInvalidation.invalidation,
               receiptId: action.receiptId,
               alreadyInvalidated: true,
@@ -858,7 +858,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof receipt invalidation handled",
           gateproofReceipt: {
-            type: "gateproof.receiptInvalidationResult.v2",
+            type: "gateproof.receiptInvalidationResult",
             receiptId: action.receiptId,
             invalidation,
             invalidationPath,
@@ -909,7 +909,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof AGENT CARD import handled",
             gateproofAgentCard: {
-              type: "gateproof.agentCard.importResult.v2",
+              type: "gateproof.agentCard.importResult",
               action: AGENT_CARD_ACTION_IMPORT,
               principalId: verification.principalId,
               displayName: verification.card.displayName,
@@ -927,7 +927,7 @@ export default function registerGateProofOpenClawPlugin(api) {
               block: true,
               blockReason: "GateProof AGENT CARD status handled",
               gateproofAgentCard: {
-                type: "gateproof.agentCard.statusResult.v2",
+                type: "gateproof.agentCard.statusResult",
                 action: AGENT_CARD_ACTION_STATUS,
                 principalId: action.principalId,
                 found: Boolean(summary),
@@ -944,7 +944,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
               blockReason: "GateProof AGENT CARD status handled",
               gateproofAgentCard: {
-                type: "gateproof.agentCard.statusResult.v2",
+                type: "gateproof.agentCard.statusResult",
                 action: AGENT_CARD_ACTION_STATUS,
                 found: agents.length > 0,
                 count: agents.length,
@@ -963,7 +963,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof authorize handled",
             gateproofAuthorize: buildQueryResponse(
-              "gateproof.authorizeResult.v2",
+              "gateproof.authorizeResult",
               {
                 targetKey: action.target.targetId ?? action.target.targetRef ?? "unknown",
                 targetId: action.target.targetId ?? null,
@@ -1003,7 +1003,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof authorize handled",
           gateproofAuthorize: buildQueryResponse(
-            "gateproof.authorizeResult.v2",
+            "gateproof.authorizeResult",
             canonicalTargetIdentity,
             action.mapping,
             decisionId,
@@ -1023,7 +1023,7 @@ export default function registerGateProofOpenClawPlugin(api) {
             block: true,
             blockReason: "GateProof why handled",
             gateproofWhy: buildQueryResponse(
-              "gateproof.whyResult.v2",
+              "gateproof.whyResult",
               {
                 targetKey: action.target.targetId ?? action.target.targetRef ?? "unknown",
                 targetId: action.target.targetId ?? null,
@@ -1061,7 +1061,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof why handled",
           gateproofWhy: buildQueryResponse(
-            "gateproof.whyResult.v2",
+            "gateproof.whyResult",
             canonicalTargetIdentity,
             action.mapping,
             null,
@@ -1110,7 +1110,7 @@ export default function registerGateProofOpenClawPlugin(api) {
           block: true,
           blockReason: "GateProof rank handled",
           gateproofRank: {
-            type: "gateproof.rankResult.v2",
+            type: "gateproof.rankResult",
             view: viewState.effectiveView,
             requestedView: viewState.requestedView,
             source: viewState.source,

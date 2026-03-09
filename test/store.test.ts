@@ -12,7 +12,7 @@ function makeTempDbPath() {
   return path.join(dir, "trust-store.sqlite");
 }
 
-test("local trust store creates v2 schema and persists receipts, signals, aliases, cache, and queue", () => {
+test("local trust store creates schema and persists receipts, signals, aliases, cache, and queue", () => {
   const trustStorePath = makeTempDbPath();
   const store = openTrustStore(trustStorePath);
 
@@ -41,14 +41,14 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
   });
 
   store.insertReceipt({
-    receiptId: "receipt-v2-1",
+    receiptId: "receipt-1",
     callKey: "session:exec:fingerprint",
     sessionKey: "session",
     decider: "0xdecider",
     targetKey: "0xtarget",
     targetId: "0xtarget",
     toolName: "exec",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     capability: "code-exec",
     taskType: "command_execution",
     riskTier: "high",
@@ -64,8 +64,8 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
     emitterId: "runtime:0xdecider",
     sharingMode: "local_only",
     receipt: {
-      receiptId: "receipt-v2-1",
-      schemaVersion: "gateproof-receipt-v2",
+      receiptId: "receipt-1",
+      schemaVersion: "gateproof-receipt",
       issuedAt: "2026-03-06T12:00:00.000Z",
       emitter: {
         emitterId: "runtime:0xdecider",
@@ -76,7 +76,7 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
         targetId: "0xtarget",
       },
       context: {
-        contextTag: "gateproof:ctx:test:v2",
+        contextTag: "gateproof:ctx:test",
       },
       outcome: {
         status: "success",
@@ -92,14 +92,14 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
       },
     },
     signal: {
-      signalId: "receipt-v2-1:execution_outcome",
+      signalId: "receipt-1:execution_outcome",
       signalKind: "execution_outcome",
       emitterId: "runtime:0xdecider",
       targetKey: "0xtarget",
       targetId: "0xtarget",
       targetRef: null,
       toolName: "exec",
-      contextTag: "gateproof:ctx:test:v2",
+      contextTag: "gateproof:ctx:test",
       capability: "code-exec",
       taskType: "command_execution",
       riskTier: "high",
@@ -121,30 +121,30 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
 
   const queueId = store.enqueueUpload({
     payloadKind: "receipt",
-    endpointPath: "/v2/receipts",
+    endpointPath: "/receipts",
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     payload: {
-      receipts: [{ receiptId: "receipt-v2-1" }],
+      receipts: [{ receiptId: "receipt-1" }],
     },
     createdAt: 600,
   });
   const invalidationQueueId = store.enqueueUpload({
     payloadKind: "invalidation",
-    endpointPath: "/v2/receipt-invalidations",
+    endpointPath: "/receipt-invalidations",
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     payload: {
-      invalidations: [{ invalidatesReceiptId: "receipt-v2-1" }],
+      invalidations: [{ invalidatesReceiptId: "receipt-1" }],
     },
     createdAt: 601,
   });
   store.insertTrustCache({
-    cacheId: "authorize:0xtarget:gateproof:ctx:test:v2",
+    cacheId: "authorize:0xtarget:gateproof:ctx:test",
     cacheKind: "authorize",
     view: "local",
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     decisionId: "why_1",
     score: 88,
     confidence: 55,
@@ -160,13 +160,13 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
   const alias = store.resolveTargetAlias({ aliasKey: "0xtarget" });
   assert.equal(alias.canonicalTargetKey, "0xtarget");
 
-  const receipt = store.getReceipt({ receiptId: "receipt-v2-1" });
-  assert.equal(receipt.contextTag, "gateproof:ctx:test:v2");
+  const receipt = store.getReceipt({ receiptId: "receipt-1" });
+  assert.equal(receipt.contextTag, "gateproof:ctx:test");
   assert.equal(receipt.latencyMs, 120);
 
   const signals = store.listNormalizedSignals({
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     limit: 10,
   });
   assert.equal(signals.length, 1);
@@ -190,7 +190,7 @@ test("local trust store creates v2 schema and persists receipts, signals, aliase
     cacheKind: "authorize",
     view: "local",
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
   });
   assert.equal(cache.decisionId, "why_1");
   assert.equal(cache.authorizeDecision, "ALLOW");
@@ -242,7 +242,7 @@ test("workflow tickets are durable, one-time, and expiry-aware", () => {
 
   store.insertWorkflowTicket({
     ticket: "ticket-1",
-    ticketType: "gateproof.trustWorkflow.mutation.v2",
+    ticketType: "gateproof.trustWorkflow.mutation",
     payload: { kind: "trust" },
     source: "workflow:trust",
     createdAt: 100,
@@ -263,7 +263,7 @@ test("workflow tickets are durable, one-time, and expiry-aware", () => {
 
   store.insertWorkflowTicket({
     ticket: "ticket-2",
-    ticketType: "gateproof.trustWorkflow.mutation.v2",
+    ticketType: "gateproof.trustWorkflow.mutation",
     payload: { kind: "block" },
     source: "workflow:block",
     createdAt: 100,
@@ -291,7 +291,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
     targetKey: softTargetKey,
     targetRef: "https://example.com/agent",
     toolName: "exec",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     decision: "allow",
     outcomeStatus: "success",
     qualityScore: 82,
@@ -302,7 +302,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
     sharingMode: "local_only",
     receipt: {
       receiptId: "soft-receipt",
-      schemaVersion: "gateproof-receipt-v2",
+      schemaVersion: "gateproof-receipt",
       issuedAt: "1970-01-01T00:00:00.100Z",
       emitter: {
         emitterId: "runtime:0xdecider",
@@ -313,7 +313,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
         targetRef: "https://example.com/agent",
       },
       context: {
-        contextTag: "gateproof:ctx:test:v2",
+        contextTag: "gateproof:ctx:test",
       },
       outcome: {
         status: "success",
@@ -336,7 +336,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
       targetId: null,
       targetRef: "https://example.com/agent",
       toolName: "exec",
-      contextTag: "gateproof:ctx:test:v2",
+      contextTag: "gateproof:ctx:test",
       capability: null,
       taskType: null,
       riskTier: null,
@@ -361,17 +361,17 @@ test("explicit identity linking can rekey existing evidence to a verified target
     emitterId: "runtime:0xdecider",
     targetKey: softTargetKey,
     targetRef: "https://example.com/agent",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     decision: "allow",
     createdAt: 110,
     event: {
       eventId: "policy-soft",
-      schemaVersion: "gateproof-policy-event-v2",
+      schemaVersion: "gateproof-policy-event",
       issuedAt: "1970-01-01T00:00:00.110Z",
       eventType: "policy_override",
       emitter: { emitterId: "runtime:0xdecider" },
       target: { targetRef: "https://example.com/agent" },
-      context: { contextTag: "gateproof:ctx:test:v2" },
+      context: { contextTag: "gateproof:ctx:test" },
       decision: "allow",
       reason: "manual",
     },
@@ -379,9 +379,9 @@ test("explicit identity linking can rekey existing evidence to a verified target
   store.enqueueUpload({
     queueId: "upload-soft",
     payloadKind: "aggregate",
-    endpointPath: "/v2/aggregates",
+    endpointPath: "/aggregates",
     targetKey: softTargetKey,
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     payload: { aggregates: [] },
     createdAt: 120,
   });
@@ -390,7 +390,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
     cacheKind: "authorize",
     view: "local",
     targetKey: softTargetKey,
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     score: 82,
     confidence: 55,
     sampleSize: 1,
@@ -419,7 +419,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
 
   const signals = store.listNormalizedSignals({
     targetKey: canonicalTargetKey,
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     limit: 10,
   });
   assert.equal(signals.length, 1);
@@ -432,7 +432,7 @@ test("explicit identity linking can rekey existing evidence to a verified target
     cacheKind: "authorize",
     view: "local",
     targetKey: canonicalTargetKey,
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
   });
   assert.equal(cache.targetKey, canonicalTargetKey);
 
@@ -450,7 +450,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
     targetKey: "0xtarget",
     targetId: "0xtarget",
     toolName: "exec",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     decision: "allow",
     outcomeStatus: "success",
     qualityScore: 80,
@@ -461,7 +461,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
     sharingMode: "local_only",
     receipt: {
       receiptId: "old-receipt",
-      schemaVersion: "gateproof-receipt-v2",
+      schemaVersion: "gateproof-receipt",
       issuedAt: "1970-01-01T00:00:00.100Z",
       emitter: {
         emitterId: "runtime:0xdecider",
@@ -469,7 +469,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
         verificationLevel: "self_asserted",
       },
       target: { targetId: "0xtarget" },
-      context: { contextTag: "gateproof:ctx:test:v2" },
+      context: { contextTag: "gateproof:ctx:test" },
       outcome: { status: "success", qualityScore: 80 },
       sharing: { mode: "local_only" },
       signature: { algorithm: "ed25519", keyId: "key", signature: "0x1" },
@@ -482,7 +482,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
       targetId: "0xtarget",
       targetRef: null,
       toolName: "exec",
-      contextTag: "gateproof:ctx:test:v2",
+      contextTag: "gateproof:ctx:test",
       capability: null,
       taskType: null,
       riskTier: null,
@@ -498,7 +498,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
   store.enqueueUpload({
     queueId: "old-upload",
     payloadKind: "receipt",
-    endpointPath: "/v2/receipts",
+    endpointPath: "/receipts",
     payload: { receipts: [] },
     createdAt: 100,
   });
@@ -507,7 +507,7 @@ test("retention helpers prune old receipts, uploads, and trust cache entries", (
     cacheKind: "authorize",
     view: "local",
     targetKey: "0xtarget",
-    contextTag: "gateproof:ctx:test:v2",
+    contextTag: "gateproof:ctx:test",
     score: 80,
     confidence: 50,
     sampleSize: 1,

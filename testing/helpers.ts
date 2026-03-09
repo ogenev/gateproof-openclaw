@@ -14,7 +14,7 @@ import { resolveTargetIdentity } from "../src/target-identity.js";
 
 export const DECIDER_PRINCIPAL_ID = "0xdecider000000000000000000000000000000000001";
 export const TARGET_PRINCIPAL_ID = "0xtarget000000000000000000000000000000000001";
-export const EXEC_CONTEXT_TAG = "gateproof:ctx:code-exec:v2";
+export const EXEC_CONTEXT_TAG = "gateproof:ctx:code-exec";
 
 function sanitizeFileToken(value) {
   return String(value)
@@ -38,7 +38,6 @@ export function makeTempDir() {
 
 export function writeToolMap(filePath, overrides = {}) {
   const toolMap = {
-    version: 2,
     entries: [
       {
         pattern: "^exec$",
@@ -138,7 +137,7 @@ export function seedExecutionSignals({
         config: {
           decider: emitterPrincipalId,
           trustStorePath,
-          receiptV2SignerKeyPath: signerKeyPath,
+          receiptSignerKeyPath: signerKeyPath,
         },
         decision,
         mapping: {
@@ -278,7 +277,7 @@ export function seedPolicyOverrideSignal({
       createdAt: issuedAtMs,
       event: {
         eventId,
-        schemaVersion: "gateproof-policy-event-v2",
+        schemaVersion: "gateproof-policy-event",
         issuedAt: new Date(issuedAtMs).toISOString(),
         eventType: "policy_override",
         emitter: { emitterId: emitterIdentity.emitterId },
@@ -294,7 +293,7 @@ export function seedPolicyOverrideSignal({
     store.insertSignal({
       sourceId: eventId,
       signal: {
-        schemaVersion: "gateproof-signal-v2",
+        schemaVersion: "gateproof-signal",
         signalId: `${eventId}:policy_override`,
         signalKind: "policy_override",
         sourceEventId: eventId,
@@ -337,7 +336,7 @@ export function seedPolicyOverrideSignal({
   }
 }
 
-export async function startV2UploadServer({ onRequest } = {}) {
+export async function startUploadServer({ onRequest } = {}) {
   const requests = [];
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -355,9 +354,9 @@ export async function startV2UploadServer({ onRequest } = {}) {
         await onRequest({ method: req.method ?? "GET", path: url.pathname, payload });
       }
       if (
-        url.pathname === "/v2/receipts" ||
-        url.pathname === "/v2/aggregates" ||
-        url.pathname === "/v2/receipt-invalidations"
+        url.pathname === "/receipts" ||
+        url.pathname === "/aggregates" ||
+        url.pathname === "/receipt-invalidations"
       ) {
         res.writeHead(200, { "content-type": "application/json" });
         res.end(JSON.stringify({ ok: true }));

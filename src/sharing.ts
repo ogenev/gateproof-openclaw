@@ -280,7 +280,7 @@ export function buildAggregatePayload({ receipt, signal, trustStore, sharingPoli
   }
 
   return {
-    schemaVersion: "gateproof-aggregate-v2",
+    schemaVersion: "gateproof-aggregate",
     emittedAt: new Date().toISOString(),
     workspaceId: sharingPolicy.workspaceId ?? null,
     target,
@@ -330,7 +330,7 @@ export function buildQueuedUploads({ sharingPolicy, receipt, signal, trustStore 
     return [
       {
         payloadKind: "receipt",
-        endpointPath: "/v2/receipts",
+        endpointPath: "/receipts",
         targetKey: signal.targetKey,
         contextTag: signal.contextTag,
         workspaceId: sharingPolicy.workspaceId ?? null,
@@ -345,7 +345,7 @@ export function buildQueuedUploads({ sharingPolicy, receipt, signal, trustStore 
   return [
     {
       payloadKind: "aggregate",
-      endpointPath: "/v2/aggregates",
+      endpointPath: "/aggregates",
       targetKey: signal.targetKey,
       contextTag: signal.contextTag,
       workspaceId: sharingPolicy.workspaceId ?? null,
@@ -371,7 +371,7 @@ export function buildQueuedInvalidationUpload({ sharingPolicy, invalidation, sto
   return [
     {
       payloadKind: "invalidation",
-      endpointPath: "/v2/receipt-invalidations",
+      endpointPath: "/receipt-invalidations",
       targetKey: storedReceipt?.targetKey ?? null,
       contextTag,
       workspaceId: sharingPolicy.workspaceId ?? null,

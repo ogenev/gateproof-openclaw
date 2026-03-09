@@ -84,7 +84,7 @@ test("ASK allow_once resumes a blocked call without persisting an override", asy
   const askResult = await beforeHook(baseEvent, ctx);
   assert.equal(askResult.block, true);
   assert.match(askResult.blockReason, /GateProof ESCALATE/);
-  assert.equal(askResult.gateproofAsk.type, "gateproof.askPrompt.v2");
+  assert.equal(askResult.gateproofAsk.type, "gateproof.askPrompt");
   assert.equal(askResult.gateproofAsk.contextTag, EXEC_CONTEXT_TAG);
 
   const allowResult = await beforeHook(
@@ -116,7 +116,7 @@ test("ASK allow_once resumes a blocked call without persisting an override", asy
     .get();
   assert.equal(receipt.decision, "ask");
   const receiptJson = JSON.parse(receipt.receipt_json);
-  assert.equal(receiptJson.schemaVersion, "gateproof-receipt-v2");
+  assert.equal(receiptJson.schemaVersion, "gateproof-receipt");
   db.close();
 });
 

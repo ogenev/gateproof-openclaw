@@ -1,14 +1,67 @@
 # GateProof OpenClaw
 
-GateProof v2 plugin for OpenClaw. The plugin is v2-only:
+GateProof plugin for OpenClaw. The plugin is local-first:
 
-- signed `gateproof-receipt-v2` receipts for all observed mapped calls
+- signed `gateproof-receipt` receipts for all observed mapped calls
 - receipt-derived local authorization with `ALLOW` / `DENY` / `ESCALATE`
 - local `why` explanations and candidate ranking
 - local trust workflows for target overrides and trusted emitters
 - async aggregate, receipt, or receipt-invalidation upload queue with redaction-aware previews
 
-No v1 graph, `/v1/*`, or anchored compatibility path remains in this repo.
+## Step-by-step setup in OpenClaw
+
+1. Place this repo where OpenClaw can load it, for example `./plugin-openclaw` relative to your OpenClaw config.
+2. Install the plugin dependencies:
+
+```bash
+cd plugin-openclaw
+npm install
+```
+
+3. Create your tool map from [tool_map.example.json](./tool_map.example.json) and adjust the regex patterns to match the OpenClaw tool names you actually use.
+
+```bash
+cp tool_map.example.json tool_map.json
+```
+
+4. Add the plugin to your OpenClaw config. A minimal starting point looks like this:
+
+```json5
+{
+  plugins: {
+    load: {
+      paths: ["./plugin-openclaw"]
+    },
+    entries: {
+      "gateproof-openclaw": {
+        enabled: true,
+        config: {
+          decider: "0xDECIDER...",
+          toolMapPath: "./plugin-openclaw/tool_map.json",
+          trustStorePath: "./.gateproof/local-trust.db",
+          receiptOutDir: "./.gateproof/receipts",
+          receiptSignerKeyPath: "./.gateproof/receipt-signer.ed25519.key",
+          sharing: {
+            mode: "local_only"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+See [config.example.json5](./config.example.json5) for the full configuration surface.
+
+5. Start OpenClaw with that config.
+6. Run a mapped tool once. The plugin will evaluate the call in `before_tool_call`, emit a signed receipt in `after_tool_call`, and attach GateProof metadata during `tool_result_persist`.
+7. Verify the plugin is active:
+
+- confirm `trustStorePath` exists and contains the local GateProof SQLite store
+- confirm `receiptOutDir` contains JSON receipts if you enabled local receipt output
+- use `gateproofAuthorizeAction`, `gateproofWhyAction`, or `gateproofUploadAction` to inspect decisions, explanations, and sharing state
+
+8. After local-only mode is working, optionally enable sharing by setting `sharing.mode` to `aggregate` or `receipt` and configuring `apiBaseUrl` plus any `workspaceId` or redaction rules you need.
 
 ## Local store
 
@@ -32,7 +85,7 @@ Receipts and normalized signals are the primary source of truth.
 Normal OpenClaw execution uses:
 
 - `before_tool_call`: local authorize from receipt-derived signals
-- `after_tool_call`: emit and persist a signed v2 receipt plus normalized signal
+- `after_tool_call`: emit and persist a signed receipt plus normalized signal
 - `tool_result_persist`: attach GateProof metadata to the persisted tool result
 
 Manual control actions available through hook payloads:
@@ -48,7 +101,7 @@ Manual control actions available through hook payloads:
 
 ## Configuration
 
-See [config.example.json5](/Users/ogi/dev/gateproof-openclaw/config.example.json5) and [tool_map.example.json](/Users/ogi/dev/gateproof-openclaw/tool_map.example.json).
+See [config.example.json5](./config.example.json5) and [tool_map.example.json](./tool_map.example.json).
 
 Key config points:
 
@@ -56,23 +109,23 @@ Key config points:
 - `tenantId`: optional tenant/workspace identity carried in emitted receipts
 - `emitterType`: runtime identity class (`runtime`, `gateway`, `device`, `service`)
 - `emitterVerificationLevel`: emitter verification tier (`self_asserted`, `verified`, `attested`)
-- `toolMapPath`: v2 tool-to-context mapping
+- `toolMapPath`: tool-to-context mapping
 - `trustStorePath`: SQLite store location
 - `receiptOutDir`: optional local JSON receipt copies
 - `sharing.mode`: `local_only`, `aggregate`, or `receipt`
 - `trustCircles`: which emitters count locally
 - `retention`: optional local pruning policy for receipts, queue entries, and cached trust snapshots
 
-`apiBaseUrl` is optional. It is only used to flush queued uploads to `/v2/receipts`, `/v2/receipt-invalidations`, or `/v2/aggregates`.
+`apiBaseUrl` is optional. It is only used to flush queued uploads to `/receipts`, `/receipt-invalidations`, or `/aggregates`.
 
 ## Tool map format
 
-Each entry is v2-native:
+Each entry is GateProof-native:
 
 ```json
 {
   "pattern": "^exec$",
-  "contextTag": "gateproof:ctx:code-exec:v2",
+  "contextTag": "gateproof:ctx:code-exec",
   "capability": "code-exec",
   "taskType": "command_execution",
   "riskTier": "high",
@@ -87,8 +140,8 @@ Each entry is v2-native:
 ## Sharing modes
 
 - `local_only`: default; no upload leaves the runtime
-- `aggregate`: queue aggregate snapshots for `/v2/aggregates`
-- `receipt`: queue redaction-aware full receipts for `/v2/receipts` plus signed invalidations for `/v2/receipt-invalidations`
+- `aggregate`: queue aggregate snapshots for `/aggregates`
+- `receipt`: queue redaction-aware full receipts for `/receipts` plus signed invalidations for `/receipt-invalidations`
 
 Uploads are asynchronous relative to the tool execution path.
 
@@ -96,7 +149,7 @@ Uploads are asynchronous relative to the tool execution path.
 
 ## Query policy surface
 
-`gateproofAuthorizeAction`, `gateproofWhyAction`, and `gateproofRankAction` accept v2 policy/view hints in addition to the context fields:
+`gateproofAuthorizeAction`, `gateproofWhyAction`, and `gateproofRankAction` accept policy/view hints in addition to the context fields:
 
 - `view`: requested trust view, default `local`
 - `fallbackBehavior`: `allow_local_fallback` or `require_exact_view`
@@ -112,7 +165,7 @@ When a non-local view is requested, the plugin either falls back explicitly to t
 ```json
 {
   "targetPrincipalId": "0xagent",
-  "contextTag": "gateproof:ctx:payments:v2",
+  "contextTag": "gateproof:ctx:payments",
   "action": {
     "actionType": "payment",
     "amountUsd": 45,
@@ -145,7 +198,7 @@ This gives the plugin a basic local deletion/expiration hook for privacy-sensiti
 
 ## Trust workflows
 
-`gateproofTrustAction` is v2-native:
+`gateproofTrustAction` supports:
 
 - `trust`: create a positive local policy override event for a target/context
 - `block`: create a deny local policy override event for a target/context

@@ -24,14 +24,14 @@ function normalizeSeedHex(value: unknown, fieldName: string): string {
 }
 
 function ensureReceiptSignerSeedHex(config: Record<string, unknown> | undefined): string {
-  if (typeof config?.receiptV2SignerSeedHex === "string" && config.receiptV2SignerSeedHex.trim()) {
-    return normalizeSeedHex(config.receiptV2SignerSeedHex, "config.receiptV2SignerSeedHex");
+  if (typeof config?.receiptSignerSeedHex === "string" && config.receiptSignerSeedHex.trim()) {
+    return normalizeSeedHex(config.receiptSignerSeedHex, "config.receiptSignerSeedHex");
   }
 
   const trustStorePath = ensureNonEmptyString(config?.trustStorePath, "config.trustStorePath");
   const signerPath =
-    typeof config?.receiptV2SignerKeyPath === "string" && config.receiptV2SignerKeyPath.trim()
-      ? path.resolve(config.receiptV2SignerKeyPath)
+    typeof config?.receiptSignerKeyPath === "string" && config.receiptSignerKeyPath.trim()
+      ? path.resolve(config.receiptSignerKeyPath)
       : path.join(path.dirname(trustStorePath), DEFAULT_RECEIPT_SIGNER_FILE);
 
   fs.mkdirSync(path.dirname(signerPath), { recursive: true });

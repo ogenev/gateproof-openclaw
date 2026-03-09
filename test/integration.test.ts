@@ -13,7 +13,7 @@ import {
   makeTempDir,
   seedExecutionSignals,
   seedPolicyOverrideSignal,
-  startV2UploadServer,
+  startUploadServer,
   writeToolMap,
 } from "../testing/helpers.js";
 
@@ -91,7 +91,7 @@ test("default plugin path is local-only and computes authorize from local receip
   db.close();
 });
 
-test("explicit authorize and why actions return local v2 responses", async () => {
+test("explicit authorize and why actions return local GateProof responses", async () => {
   const tmpDir = makeTempDir();
   const toolMapPath = path.join(tmpDir, "tool-map.json");
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
@@ -122,7 +122,7 @@ test("explicit authorize and why actions return local v2 responses", async () =>
     { sessionKey: "session-authorize", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(authorizeResult.block, true);
-  assert.equal(authorizeResult.gateproofAuthorize.type, "gateproof.authorizeResult.v2");
+  assert.equal(authorizeResult.gateproofAuthorize.type, "gateproof.authorizeResult");
   assert.equal(authorizeResult.gateproofAuthorize.authorizeDecision, "ALLOW");
 
   const whyResult = await beforeHook(
@@ -137,7 +137,7 @@ test("explicit authorize and why actions return local v2 responses", async () =>
     { sessionKey: "session-why", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(whyResult.block, true);
-  assert.equal(whyResult.gateproofWhy.type, "gateproof.whyResult.v2");
+  assert.equal(whyResult.gateproofWhy.type, "gateproof.whyResult");
   assert.equal(Array.isArray(whyResult.gateproofWhy.why), true);
   assert.equal(whyResult.gateproofWhy.why.length > 0, true);
 });
@@ -257,7 +257,7 @@ test("rank action orders candidates from local evidence", async () => {
   );
 
   assert.equal(rankResult.block, true);
-  assert.equal(rankResult.gateproofRank.type, "gateproof.rankResult.v2");
+  assert.equal(rankResult.gateproofRank.type, "gateproof.rankResult");
   assert.deepEqual(
     rankResult.gateproofRank.candidates.map((candidate) => candidate.targetId),
     ["0xcandidate-1", "0xcandidate-2"],
@@ -400,14 +400,14 @@ test("rank action supports fastest acceptable provider objective", async () => {
   );
 });
 
-test("sharing=aggregate enqueues uploads and flushes asynchronously to v2 endpoints", async () => {
+test("sharing=aggregate enqueues uploads and flushes asynchronously to GateProof endpoints", async () => {
   const tmpDir = makeTempDir();
   const toolMapPath = path.join(tmpDir, "tool-map.json");
   const receiptOutDir = path.join(tmpDir, "receipts");
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
   writeToolMap(toolMapPath);
   seedExecutionSignals({ trustStorePath, count: 3 });
-  const server = await startV2UploadServer();
+  const server = await startUploadServer();
 
   const { api, hooks } = createMockApi({
     rootDir: tmpDir,
@@ -449,7 +449,7 @@ test("sharing=aggregate enqueues uploads and flushes asynchronously to v2 endpoi
 
   await new Promise((resolve) => setTimeout(resolve, 100));
 
-  assert.equal(server.requests.some((request) => request.path === "/v2/aggregates"), true);
+  assert.equal(server.requests.some((request) => request.path === "/aggregates"), true);
   await server.close();
 });
 
@@ -526,8 +526,8 @@ test("sharing controls expose preview and queue status", async () => {
     { sessionKey: "session-upload-preview", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(preview.block, true);
-  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview.v2");
-  assert.equal(preview.gateproofUpload.preview.schemaVersion, "gateproof-aggregate-v2");
+  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview");
+  assert.equal(preview.gateproofUpload.preview.schemaVersion, "gateproof-aggregate");
   assert.equal(preview.gateproofUpload.preview.sharing.mode, "aggregate");
   assert.equal(preview.gateproofUpload.preview.sharing.redacted, true);
   assert.match(preview.gateproofUpload.preview.target.targetRef, /^sha256:[0-9a-f]{64}$/);
@@ -577,7 +577,7 @@ test("identity link action merges prior soft-ref evidence into the verified targ
     { sessionKey: "session-identity-link", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(linkResult.block, true);
-  assert.equal(linkResult.gateproofIdentity.type, "gateproof.identityLinkResult.v2");
+  assert.equal(linkResult.gateproofIdentity.type, "gateproof.identityLinkResult");
   assert.equal(linkResult.gateproofIdentity.target.targetId, targetPrincipalId);
   assert.equal(linkResult.gateproofIdentity.aliases.length >= 2, true);
 
@@ -653,7 +653,7 @@ test("receipt invalidation removes the receipt from active local evidence", asyn
   assert.equal(invalidationResult.gateproofReceipt.alreadyInvalidated, false);
   assert.equal(
     invalidationResult.gateproofReceipt.invalidation.schemaVersion,
-    "gateproof-receipt-invalidation-v2",
+    "gateproof-receipt-invalidation",
   );
 
   const receiptStatusAfter = await beforeHook(
@@ -691,7 +691,7 @@ test("receipt invalidation is uploaded in receipt-sharing mode", async () => {
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
   writeToolMap(toolMapPath);
   seedExecutionSignals({ trustStorePath, count: 1 });
-  const server = await startV2UploadServer();
+  const server = await startUploadServer();
 
   const { api, hooks } = createMockApi({
     rootDir: tmpDir,
@@ -731,10 +731,10 @@ test("receipt invalidation is uploaded in receipt-sharing mode", async () => {
 
   await new Promise((resolve) => setTimeout(resolve, 100));
 
-  const invalidationRequest = server.requests.find((request) => request.path === "/v2/receipt-invalidations");
+  const invalidationRequest = server.requests.find((request) => request.path === "/receipt-invalidations");
   assert.ok(invalidationRequest);
   assert.equal(Array.isArray(invalidationRequest.payload.invalidations), true);
-  assert.equal(invalidationRequest.payload.invalidations[0].schemaVersion, "gateproof-receipt-invalidation-v2");
+  assert.equal(invalidationRequest.payload.invalidations[0].schemaVersion, "gateproof-receipt-invalidation");
 
   await server.close();
 });

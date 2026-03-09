@@ -35,7 +35,7 @@ test("normalizeTrustWorkflowAction supports trust and block overrides", () => {
     normalizeTrustWorkflowAction({
       action: TRUST_WORKFLOW_ACTION_TRUST,
       targetPrincipalId: "0xA1B2C3",
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
       riskTier: "high",
       ttlSeconds: 300,
     }),
@@ -47,7 +47,7 @@ test("normalizeTrustWorkflowAction supports trust and block overrides", () => {
         displayName: undefined,
       },
       mapping: {
-        contextTag: "gateproof:ctx:code-exec:v2",
+        contextTag: "gateproof:ctx:code-exec",
         capability: undefined,
         taskType: undefined,
         riskTier: "high",
@@ -61,7 +61,7 @@ test("normalizeTrustWorkflowAction supports trust and block overrides", () => {
     normalizeTrustWorkflowAction({
       action: TRUST_WORKFLOW_ACTION_BLOCK,
       targetRef: "https://agents.example/demo",
-      contextTag: "gateproof:ctx:writes:v2",
+      contextTag: "gateproof:ctx:writes",
     }),
     {
       action: TRUST_WORKFLOW_ACTION_BLOCK,
@@ -71,7 +71,7 @@ test("normalizeTrustWorkflowAction supports trust and block overrides", () => {
         displayName: undefined,
       },
       mapping: {
-        contextTag: "gateproof:ctx:writes:v2",
+        contextTag: "gateproof:ctx:writes",
         capability: undefined,
         taskType: undefined,
         riskTier: "high",
@@ -101,7 +101,7 @@ test("normalizeTrustWorkflowAction supports endorse/status/confirm/cancel", () =
     normalizeTrustWorkflowAction({
       action: TRUST_WORKFLOW_ACTION_STATUS,
       targetPrincipalId: "0xFfEe01",
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
     }),
     {
       action: TRUST_WORKFLOW_ACTION_STATUS,
@@ -109,7 +109,7 @@ test("normalizeTrustWorkflowAction supports endorse/status/confirm/cancel", () =
         targetId: "0xFfEe01",
         targetRef: undefined,
       },
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
       riskTier: "high",
       limit: 20,
     },

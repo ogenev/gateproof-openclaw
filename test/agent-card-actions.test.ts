@@ -55,7 +55,7 @@ function makeSignedAgentCard() {
     agentRef: deriveAgentRef(agentPubKey),
     displayName: "Imported Agent",
     endpoints: ["a2a://imported-agent"],
-    capabilities: ["gateproof:ctx:tool-use:v2"],
+    capabilities: ["gateproof:ctx:tool-use"],
     issuedAt: "2026-02-19T00:00:00Z",
     agentPubKey,
     ownerPubKey,

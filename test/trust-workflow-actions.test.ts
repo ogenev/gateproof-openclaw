@@ -56,7 +56,7 @@ test("trust workflow trust action requires confirm and writes a policy override 
     { sessionKey: "session-workflow-trust", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(promptResult.block, true);
-  assert.equal(promptResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.prompt.v2");
+  assert.equal(promptResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.prompt");
 
   const ticket = promptResult.gateproofTrustWorkflow.ticket;
   const confirmResult = await beforeHook(
@@ -67,7 +67,7 @@ test("trust workflow trust action requires confirm and writes a policy override 
     { sessionKey: "session-workflow-trust-confirm", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(confirmResult.block, true);
-  assert.equal(confirmResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.result.v2");
+  assert.equal(confirmResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.result");
   assert.equal(confirmResult.gateproofTrustWorkflow.applied, true);
 
   const db = new DatabaseSync(trustStorePath);
@@ -154,7 +154,7 @@ test("trust workflow status returns local authorize state and trusted emitters",
   );
 
   assert.equal(statusResult.block, true);
-  assert.equal(statusResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.statusResult.v2");
+  assert.equal(statusResult.gateproofTrustWorkflow.type, "gateproof.trustWorkflow.statusResult");
   assert.equal(statusResult.gateproofTrustWorkflow.authorize.authorizeDecision, "ALLOW");
   assert.equal(statusResult.gateproofTrustWorkflow.trustedEmitters.includes(DECIDER_PRINCIPAL_ID), true);
 });

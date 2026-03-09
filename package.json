@@ -2,7 +2,7 @@
   "name": "@gateproof/gateproof-openclaw",
   "version": "0.1.0",
   "private": true,
-  "description": "GateProof OpenClaw v2 plugin for local receipts, ranking, authorization, and sharing",
+  "description": "GateProof OpenClaw plugin for local receipts, ranking, authorization, and sharing",
   "type": "module",
   "scripts": {
     "lint": "eslint .",

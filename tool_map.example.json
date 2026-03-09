@@ -1,9 +1,8 @@
 {
-  "version": 2,
   "entries": [
     {
       "pattern": "^exec$",
-      "contextTag": "gateproof:ctx:code-exec:v2",
+      "contextTag": "gateproof:ctx:code-exec",
       "capability": "code-exec",
       "taskType": "command_execution",
       "riskTier": "high",
@@ -11,7 +10,7 @@
     },
     {
       "pattern": "^fs\\.read$",
-      "contextTag": "gateproof:ctx:tool-use:v2",
+      "contextTag": "gateproof:ctx:tool-use",
       "capability": "tool-use",
       "taskType": "file_read",
       "riskTier": "low",
@@ -19,7 +18,7 @@
     },
     {
       "pattern": "^fs\\.write$",
-      "contextTag": "gateproof:ctx:writes:v2",
+      "contextTag": "gateproof:ctx:writes",
       "capability": "writes",
       "taskType": "file_write",
       "riskTier": "high",
@@ -27,7 +26,7 @@
     },
     {
       "pattern": "^messaging\\.send$",
-      "contextTag": "gateproof:ctx:tool-use:v2",
+      "contextTag": "gateproof:ctx:tool-use",
       "capability": "tool-use",
       "taskType": "message_send",
       "riskTier": "medium",
@@ -35,7 +34,7 @@
     },
     {
       "pattern": "^delegate\\..*$",
-      "contextTag": "gateproof:ctx:tool-use:v2",
+      "contextTag": "gateproof:ctx:tool-use",
       "capability": "tool-use",
       "taskType": "delegation",
       "riskTier": "high",
@@ -43,7 +42,7 @@
     },
     {
       "pattern": ".*",
-      "contextTag": "gateproof:ctx:global:v2",
+      "contextTag": "gateproof:ctx:global",
       "capability": "global",
       "taskType": "generic_tool_use",
       "riskTier": "low",

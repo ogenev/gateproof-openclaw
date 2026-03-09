@@ -8,18 +8,18 @@ import {
   computeReceiptContentHash,
   deriveNormalizedSignalFromReceipt,
   shouldPersistReceiptForMapping,
-  validateReceiptInvalidationV2,
-  validateReceiptV2,
+  validateReceiptInvalidation,
+  validateReceipt,
 } from "../src/local-receipt.js";
 import { makeTempDir } from "../testing/helpers.js";
 
-test("shouldPersistReceiptForMapping enables v2 receipt storage for every mapped context", () => {
+test("shouldPersistReceiptForMapping enables receipt storage for every mapped context", () => {
   assert.equal(shouldPersistReceiptForMapping({ riskTier: "high" }), true);
   assert.equal(shouldPersistReceiptForMapping({ riskTier: "medium" }), true);
   assert.equal(shouldPersistReceiptForMapping({ riskTier: "low" }), true);
 });
 
-test("buildLocalInteractionReceipt emits a signed v2 receipt and normalized signal", () => {
+test("buildLocalInteractionReceipt emits a signed receipt and normalized signal", () => {
   const tmpDir = makeTempDir();
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
 
@@ -30,7 +30,7 @@ test("buildLocalInteractionReceipt emits a signed v2 receipt and normalized sign
     },
     decision: "allow",
     mapping: {
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
       capability: "code-exec",
       taskType: "command_execution",
       riskTier: "high",
@@ -61,8 +61,8 @@ test("buildLocalInteractionReceipt emits a signed v2 receipt and normalized sign
     },
   });
 
-  assert.equal(receipt.schemaVersion, "gateproof-receipt-v2");
-  assert.equal(receipt.context.contextTag, "gateproof:ctx:code-exec:v2");
+  assert.equal(receipt.schemaVersion, "gateproof-receipt");
+  assert.equal(receipt.context.contextTag, "gateproof:ctx:code-exec");
   assert.equal(receipt.target.targetId, "0xtarget");
   assert.equal(receipt.outcome.qualityScore, 97);
   assert.equal(receipt.observation.latencyMs, 120);
@@ -104,9 +104,9 @@ test("buildLocalInteractionReceipt emits a signed v2 receipt and normalized sign
     },
   });
 
-  assert.equal(signal.schemaVersion, "gateproof-signal-v2");
+  assert.equal(signal.schemaVersion, "gateproof-signal");
   assert.equal(signal.signalKind, "execution_outcome");
-  assert.equal(signal.contextTag, "gateproof:ctx:code-exec:v2");
+  assert.equal(signal.contextTag, "gateproof:ctx:code-exec");
   assert.equal(signal.targetKey, "0xtarget");
   assert.equal(signal.details.observation.latencyMs, 120);
   assert.equal(signal.details.observation.costMicrousd, 10000);
@@ -124,7 +124,7 @@ test("buildLocalInteractionReceipt reuses the persisted signer seed for a stable
     },
     decision: "allow",
     mapping: {
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
     },
     targetIdentity: {
       targetKey: "0xtarget",
@@ -147,7 +147,7 @@ test("buildLocalInteractionReceipt reuses the persisted signer seed for a stable
   assert.equal(first.emitter.emitterId, second.emitter.emitterId);
 });
 
-test("validateReceiptV2 rejects invalid issuedAt timestamps", () => {
+test("validateReceipt rejects invalid issuedAt timestamps", () => {
   const tmpDir = makeTempDir();
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
   const receipt = buildLocalInteractionReceipt({
@@ -157,7 +157,7 @@ test("validateReceiptV2 rejects invalid issuedAt timestamps", () => {
     },
     decision: "allow",
     mapping: {
-      contextTag: "gateproof:ctx:code-exec:v2",
+      contextTag: "gateproof:ctx:code-exec",
     },
     targetIdentity: {
       targetKey: "0xtarget",
@@ -175,10 +175,10 @@ test("validateReceiptV2 rejects invalid issuedAt timestamps", () => {
   });
 
   receipt.issuedAt = "not-a-date";
-  assert.throws(() => validateReceiptV2(receipt), /RFC 3339 date-time string/);
+  assert.throws(() => validateReceipt(receipt), /RFC 3339 date-time string/);
 });
 
-test("validateReceiptInvalidationV2 rejects invalid issuedAt timestamps", () => {
+test("validateReceiptInvalidation rejects invalid issuedAt timestamps", () => {
   const tmpDir = makeTempDir();
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
   const invalidation = buildReceiptInvalidation({
@@ -195,5 +195,5 @@ test("validateReceiptInvalidationV2 rejects invalid issuedAt timestamps", () => 
   });
 
   invalidation.issuedAt = "still-not-a-date";
-  assert.throws(() => validateReceiptInvalidationV2(invalidation), /RFC 3339 date-time string/);
+  assert.throws(() => validateReceiptInvalidation(invalidation), /RFC 3339 date-time string/);
 });

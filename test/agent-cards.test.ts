@@ -74,8 +74,8 @@ function makeSignedAgentCard() {
     displayName: "Example Agent",
     endpoints: ["a2a://example-agent", "https://agent.example/api"],
     capabilities: [
-      "gateproof:ctx:tool-use:v2",
-      "gateproof:ctx:code-exec:v2",
+      "gateproof:ctx:tool-use",
+      "gateproof:ctx:code-exec",
     ],
     issuedAt: "2026-02-19T00:00:00Z",
     policyManifestHash: `0x${"ab".repeat(32)}`,

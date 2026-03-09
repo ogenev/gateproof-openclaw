@@ -22,7 +22,7 @@ const TRUST_WORKFLOW_ACTIONS = new Set([
 ]);
 
 const TRUST_WORKFLOW_CONFIG_KEYS = new Set(["confirmationTtlSeconds"]);
-const WORKFLOW_TICKET_TYPE_MUTATION = "gateproof.trustWorkflow.mutation.v2";
+const WORKFLOW_TICKET_TYPE_MUTATION = "gateproof.trustWorkflow.mutation";
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 300;
 const MIN_CONFIRMATION_TTL_SECONDS = 30;
 const MAX_CONFIRMATION_TTL_SECONDS = 86_400;
@@ -233,7 +233,7 @@ function issueMutationTicket({ trustStore, mutation, confirmationTtlSeconds, now
 
 function buildMutationPrompt(mutation, ticketInfo) {
   return {
-    type: "gateproof.trustWorkflow.prompt.v2",
+    type: "gateproof.trustWorkflow.prompt",
     ticket: ticketInfo.ticket,
     expiresAtU64: ticketInfo.expiresAt,
     mutation,
@@ -268,7 +268,7 @@ function buildStatusResult({
     ignoredSignalCount: Math.max(allSignals.length - trustedSignals.length, 0),
   });
   return {
-    type: "gateproof.trustWorkflow.statusResult.v2",
+    type: "gateproof.trustWorkflow.statusResult",
     target: {
       targetKey: canonicalTargetIdentity.targetKey,
       targetId: canonicalTargetIdentity.targetId ?? null,
@@ -426,7 +426,7 @@ export function handleTrustWorkflowAction({
       block: true,
       blockReason: "GateProof workflow canceled",
       gateproofTrustWorkflow: {
-        type: "gateproof.trustWorkflow.result.v2",
+        type: "gateproof.trustWorkflow.result",
         action: TRUST_WORKFLOW_ACTION_CANCEL,
         ticket: action.ticket,
         applied: false,
@@ -446,7 +446,7 @@ export function handleTrustWorkflowAction({
     block: true,
     blockReason: `GateProof ${String(mutation.kind ?? "workflow").toUpperCase()} applied`,
     gateproofTrustWorkflow: {
-      type: "gateproof.trustWorkflow.result.v2",
+      type: "gateproof.trustWorkflow.result",
       action: TRUST_WORKFLOW_ACTION_CONFIRM,
       ticket: action.ticket,
       applied: true,

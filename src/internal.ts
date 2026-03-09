@@ -134,8 +134,8 @@ export function parseConfig(api) {
     toolMapPath,
     trustStorePath,
     receiptOutDir,
-    receiptV2SignerSeedHex: readOptionalString(raw, "receiptV2SignerSeedHex"),
-    receiptV2SignerKeyPath: readOptionalString(raw, "receiptV2SignerKeyPath"),
+    receiptSignerSeedHex: readOptionalString(raw, "receiptSignerSeedHex"),
+    receiptSignerKeyPath: readOptionalString(raw, "receiptSignerKeyPath"),
     failOpen: readOptionalBoolean(raw, "failOpen", false),
     askMode: readOptionalEnum(raw, "askMode", ASK_MODES, ASK_MODE_BLOCK),
     unmappedDecision: readOptionalEnum(

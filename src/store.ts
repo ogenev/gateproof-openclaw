@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 
-import { validateReceiptInvalidationV2, validateReceiptV2 } from "./local-receipt.js";
+import { validateReceipt, validateReceiptInvalidation } from "./local-receipt.js";
 
 const require = createRequire(import.meta.url);
 
@@ -1232,7 +1232,7 @@ export function openTrustStore(trustStorePath) {
       const signal = row.signal ?? null;
       const receiptJson = row.receipt ?? null;
       if (receiptJson !== null) {
-        validateReceiptV2(receiptJson);
+        validateReceipt(receiptJson);
       }
 
       insertReceiptStatement.run(
@@ -1340,7 +1340,7 @@ export function openTrustStore(trustStorePath) {
       const row = entry ?? {};
       const invalidationJson = row.invalidation ?? null;
       if (invalidationJson !== null) {
-        validateReceiptInvalidationV2(invalidationJson);
+        validateReceiptInvalidation(invalidationJson);
       }
       insertReceiptInvalidationStatement.run(
         ensureNonEmptyString(row.invalidationId ?? invalidationJson?.invalidationId, "invalidation.invalidationId"),

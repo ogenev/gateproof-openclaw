@@ -7,8 +7,8 @@ import {
   resolveStableEmitterIdentity,
 } from "./emitter-identity.js";
 
-export const RECEIPT_SCHEMA_VERSION_V2 = "gateproof-receipt-v2";
-export const RECEIPT_INVALIDATION_SCHEMA_VERSION_V2 = "gateproof-receipt-invalidation-v2";
+export const RECEIPT_SCHEMA_VERSION = "gateproof-receipt";
+export const RECEIPT_INVALIDATION_SCHEMA_VERSION = "gateproof-receipt-invalidation";
 
 const DECISIONS = new Set(["allow", "ask", "deny"]);
 const RISK_TIERS = new Set(["low", "medium", "high", "critical"]);
@@ -345,7 +345,7 @@ function buildUnsignedReceipt({
   const unsignedReceipt = {
     receiptId:
       typeof receiptId === "string" && receiptId.trim().length > 0 ? receiptId.trim() : crypto.randomUUID(),
-    schemaVersion: RECEIPT_SCHEMA_VERSION_V2,
+    schemaVersion: RECEIPT_SCHEMA_VERSION,
     issuedAt: new Date(issuedAtMs).toISOString(),
     emitter: buildEmitter(config, sharingPolicy, emitterIdentity),
     target: buildTarget(targetIdentity),
@@ -501,7 +501,7 @@ export function shouldPersistReceiptForMapping() {
   return true;
 }
 
-export function validateReceiptV2(receipt) {
+export function validateReceipt(receipt) {
   const value = ensureRecord(receipt, "receipt");
   ensureKnownKeys(
     value,
@@ -521,8 +521,8 @@ export function validateReceiptV2(receipt) {
     "receipt",
   );
   ensureNonEmptyString(value.receiptId, "receipt.receiptId");
-  if (value.schemaVersion !== RECEIPT_SCHEMA_VERSION_V2) {
-    throw new Error(`receipt.schemaVersion must be ${RECEIPT_SCHEMA_VERSION_V2}`);
+  if (value.schemaVersion !== RECEIPT_SCHEMA_VERSION) {
+    throw new Error(`receipt.schemaVersion must be ${RECEIPT_SCHEMA_VERSION}`);
   }
   ensureIsoDateTimeString(value.issuedAt, "receipt.issuedAt");
   validateEmitter(value.emitter, "receipt.emitter");
@@ -548,18 +548,18 @@ export function buildLocalInteractionReceipt(input) {
     ...unsignedReceipt,
     signature: signUnsignedArtifact(unsignedReceipt, input?.config ?? {}),
   };
-  validateReceiptV2(receipt);
+  validateReceipt(receipt);
   return receipt;
 }
 
 export function computeReceiptContentHash(receipt) {
-  validateReceiptV2(receipt);
+  validateReceipt(receipt);
   const unsignedReceipt = { ...receipt };
   delete unsignedReceipt.signature;
   return computeCanonicalJsonHash(unsignedReceipt);
 }
 
-export function validateReceiptInvalidationV2(invalidation) {
+export function validateReceiptInvalidation(invalidation) {
   const value = ensureRecord(invalidation, "invalidation");
   ensureKnownKeys(
     value,
@@ -575,8 +575,8 @@ export function validateReceiptInvalidationV2(invalidation) {
     "invalidation",
   );
   ensureNonEmptyString(value.invalidationId, "invalidation.invalidationId");
-  if (value.schemaVersion !== RECEIPT_INVALIDATION_SCHEMA_VERSION_V2) {
-    throw new Error(`invalidation.schemaVersion must be ${RECEIPT_INVALIDATION_SCHEMA_VERSION_V2}`);
+  if (value.schemaVersion !== RECEIPT_INVALIDATION_SCHEMA_VERSION) {
+    throw new Error(`invalidation.schemaVersion must be ${RECEIPT_INVALIDATION_SCHEMA_VERSION}`);
   }
   ensureIsoDateTimeString(value.issuedAt, "invalidation.issuedAt");
   validateEmitter(value.emitter, "invalidation.emitter");
@@ -596,7 +596,7 @@ export function buildReceiptInvalidation(input) {
       typeof payload.invalidationId === "string" && payload.invalidationId.trim().length > 0
         ? payload.invalidationId.trim()
         : crypto.randomUUID(),
-    schemaVersion: RECEIPT_INVALIDATION_SCHEMA_VERSION_V2,
+    schemaVersion: RECEIPT_INVALIDATION_SCHEMA_VERSION,
     issuedAt: new Date(issuedAtMs).toISOString(),
     emitter: buildEmitter(payload.config ?? {}, payload.sharingPolicy, emitterIdentity),
     invalidatesReceiptId: ensureNonEmptyString(payload.invalidatesReceiptId, "invalidatesReceiptId"),
@@ -606,12 +606,12 @@ export function buildReceiptInvalidation(input) {
     ...unsignedInvalidation,
     signature: signUnsignedArtifact(unsignedInvalidation, payload.config ?? {}),
   };
-  validateReceiptInvalidationV2(invalidation);
+  validateReceiptInvalidation(invalidation);
   return invalidation;
 }
 
 export function computeReceiptInvalidationContentHash(invalidation) {
-  validateReceiptInvalidationV2(invalidation);
+  validateReceiptInvalidation(invalidation);
   const unsignedInvalidation = { ...invalidation };
   delete unsignedInvalidation.signature;
   return computeCanonicalJsonHash(unsignedInvalidation);
@@ -678,12 +678,12 @@ export function deriveNormalizedSignalFromReceipt({
   askResolution,
   signalKind,
 }) {
-  validateReceiptV2(receipt);
+  validateReceipt(receipt);
   const normalizedDecision = normalizeDecision(decision);
   const resolvedTargetKey = ensureNonEmptyString(targetKey, "targetKey");
 
   return {
-    schemaVersion: "gateproof-signal-v2",
+    schemaVersion: "gateproof-signal",
     signalId: `${receipt.receiptId}:${normalizeSignalKind(signalKind)}`,
     signalKind: normalizeSignalKind(signalKind),
     sourceReceiptId: receipt.receiptId,

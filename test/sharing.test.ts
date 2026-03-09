@@ -16,7 +16,7 @@ import {
   createMockApi,
   makeTempDir,
   seedExecutionSignals,
-  startV2UploadServer,
+  startUploadServer,
   writeToolMap,
 } from "../testing/helpers.js";
 
@@ -26,7 +26,7 @@ test("receipt-sharing uploads exact signed receipts when no signature-breaking r
   const trustStorePath = path.join(tmpDir, "trust-store.sqlite");
   writeToolMap(toolMapPath);
   seedExecutionSignals({ trustStorePath, count: 3 });
-  const server = await startV2UploadServer();
+  const server = await startUploadServer();
 
   try {
     const { api, hooks } = createMockApi({
@@ -68,10 +68,10 @@ test("receipt-sharing uploads exact signed receipts when no signature-breaking r
 
     await new Promise((resolve) => setTimeout(resolve, 100));
 
-    const receiptRequest = server.requests.find((request) => request.path === "/v2/receipts");
+    const receiptRequest = server.requests.find((request) => request.path === "/receipts");
     assert.ok(receiptRequest);
     assert.equal(Array.isArray(receiptRequest.payload.receipts), true);
-    assert.equal(receiptRequest.payload.receipts[0].schemaVersion, "gateproof-receipt-v2");
+    assert.equal(receiptRequest.payload.receipts[0].schemaVersion, "gateproof-receipt");
     assert.equal(receiptRequest.payload.receipts[0].sharing.mode, "receipt");
 
     const trustStore = openTrustStore(trustStorePath);
@@ -113,7 +113,7 @@ test("receipt-sharing preview preserves exact signed payloads and fails closed o
     config: {
       decider: DECIDER_PRINCIPAL_ID,
       trustStorePath: path.join(tmpDir, "trust-store.sqlite"),
-      receiptV2SignerSeedHex: "11".repeat(32),
+      receiptSignerSeedHex: "11".repeat(32),
     },
     decision: "allow",
     mapping: {
@@ -221,7 +221,7 @@ test("receipt-sharing preview reports unshareable when target_ref redaction woul
     { sessionKey: "session-unshareable-preview-check", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(preview.block, true);
-  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview.v2");
+  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview");
   assert.equal(preview.gateproofUpload.preview.shareable, false);
   assert.equal(preview.gateproofUpload.preview.payload, null);
   assert.match(preview.gateproofUpload.preview.warnings[0], /target_ref redaction is incompatible with signed receipt sharing/i);
@@ -259,7 +259,7 @@ test("upload preview fails closed when current sharing policy would not upload t
     { sessionKey: "session-local-only-preview", toolName: "exec", agentId: "0xagent" },
   );
   assert.equal(preview.block, true);
-  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview.v2");
+  assert.equal(preview.gateproofUpload.type, "gateproof.uploadPreview");
   assert.equal(preview.gateproofUpload.preview.shareable, false);
   assert.equal(preview.gateproofUpload.preview.payload, null);
   assert.match(preview.gateproofUpload.preview.warnings[0], /sharing mode is local_only/i);
